@@ -1107,7 +1107,7 @@ function AllCSCAdmin() {
                 <th>Phone Number</th>
                 <th>
                   <div className={styles.thContent}>
-                    <span>Total Resume Printed</span>
+                    <span>Total Prints (Resumes + Photos)</span>
                     <div className={styles.sortButtons}>
                       <button
                         type="button"

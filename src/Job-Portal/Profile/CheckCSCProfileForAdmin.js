@@ -250,7 +250,7 @@ function CheckCSCProfileForAdmin() {
         </tr>
 
         <tr>
-          <th>Total Resume Printed</th>
+          <th>Total Prints (Resumes + Photos)</th>
           <td>{item.pdfDownloadCount}</td>
         </tr>
 

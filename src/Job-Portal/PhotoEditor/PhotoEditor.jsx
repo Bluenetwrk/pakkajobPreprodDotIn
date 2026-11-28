@@ -1,4 +1,5 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import axios from "axios";
 import Cropper from "react-easy-crop";
 import { jsPDF } from "jspdf";
 import { removeBackground } from "@imgly/background-removal";
@@ -218,6 +219,67 @@ export default function PhotoEditor({
   const [printDataUrl, setPrintDataUrl] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [access, setAccess] = useState({
+    loading: true,
+    isApproved: false,
+    limit: 0,
+    printCount: 0,
+    error: "",
+  });
+  const [cscId] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("CSCId"));
+    } catch {
+      return null;
+    }
+  });
+
+  useEffect(() => {
+    if (!cscId) {
+      setAccess((current) => ({
+        ...current,
+        loading: false,
+        error: "Please log in with your CSC account to use the Photo Editor.",
+      }));
+      return;
+    }
+
+    let active = true;
+    axios
+      .get(`/CSRoute/viewProfile/${cscId}`)
+      .then((response) => {
+        const profile = response.data?.result;
+        if (!profile) {
+          throw new Error("CSC profile information was not returned.");
+        }
+
+        if (active) {
+          setAccess({
+            loading: false,
+            isApproved: Boolean(profile.isApproved),
+            limit: Number(profile.Limit) || 0,
+            printCount: Number(profile.pdfDownloadCount) || 0,
+            error: "",
+          });
+        }
+      })
+      .catch((requestError) => {
+        if (active) {
+          setAccess((current) => ({
+            ...current,
+            loading: false,
+            error:
+              requestError.response?.data?.message ||
+              requestError.message ||
+              "Unable to load your Photo Editor approval and print limit.",
+          }));
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [cscId]);
 
   const activeSuit = useMemo(
     () => SUIT_STYLES.find((s) => s.id === suitId) || SUIT_STYLES[0],
@@ -458,6 +520,32 @@ export default function PhotoEditor({
     return canvas.toDataURL("image/jpeg", 0.95);
   }
 
+  async function recordPrint() {
+    if (!access.isApproved) {
+      setError("Your CSC account must be approved before you can print.");
+      return false;
+    }
+    if (access.printCount >= access.limit) {
+      setError("You have reached your print limit. Please contact an administrator.");
+      return false;
+    }
+
+    try {
+      await axios.post("/CSRoute/pdfDownloadedCount", { CSCId: cscId });
+      setAccess((current) => ({
+        ...current,
+        printCount: current.printCount + 1,
+      }));
+      return true;
+    } catch (requestError) {
+      setError(
+        requestError.response?.data?.message ||
+          "Unable to confirm your print allowance. Please try again."
+      );
+      return false;
+    }
+  }
+
   async function handleDirectPrint() {
     setError("");
     if (!workingSrc || !area) return setError("Please upload and crop a photo first.");
@@ -465,6 +553,10 @@ export default function PhotoEditor({
     setBusy(true);
     try {
       const dataUrl = await buildCroppedDataUrl();
+      if (!(await recordPrint())) {
+        setBusy(false);
+        return;
+      }
       setPrintDataUrl(dataUrl);
 
       requestAnimationFrame(() => {
@@ -524,6 +616,7 @@ export default function PhotoEditor({
 
       const blob = pdf.output("blob");
       const fileName = `${name}-${photoType}-${paperType}.pdf`;
+      if (!(await recordPrint())) return;
 
       if (onExport) {
         await onExport({ blob, fileName, size, paper, copies: totalCopies });
@@ -554,6 +647,22 @@ export default function PhotoEditor({
   }, [layout]);
 
   const previewCount = Math.min(layout.totalCopies, layout.perPage);
+
+  if (access.loading || !cscId || !access.isApproved) {
+    return (
+      <div className="pj-editor-root">
+        <section className="pj-panel pj-access-panel" role="status">
+          <h1>{title}</h1>
+          <p>
+            {access.loading
+              ? "Checking your Photo Editor approval..."
+              : access.error ||
+                "Your CSC account must be approved before you can use the Photo Editor."}
+          </p>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="pj-editor-root">
@@ -591,6 +700,14 @@ export default function PhotoEditor({
             )}
           </div>
         </header>
+
+        <div className="pj-access-summary" role="status">
+          <strong>Approval: Approved</strong>
+          <span>
+            Print actions used: {access.printCount} / {access.limit}
+          </span>
+          <small>Photo prints and resume downloads share this account limit.</small>
+        </div>
 
         <div className="pj-layout">
           <section className="pj-panel">
@@ -980,7 +1097,7 @@ export default function PhotoEditor({
               <button
                 type="button"
                 className="pj-btn primary"
-                disabled={!workingSrc || busy || !!aiStatus}
+                disabled={!workingSrc || busy || !!aiStatus || access.printCount >= access.limit}
                 onClick={handleDirectPrint}
               >
                 <Printer size={18} />
@@ -990,7 +1107,7 @@ export default function PhotoEditor({
               <button
                 type="button"
                 className="pj-btn secondary"
-                disabled={!workingSrc || busy || !!aiStatus}
+                disabled={!workingSrc || busy || !!aiStatus || access.printCount >= access.limit}
                 onClick={handleDownloadPdf}
               >
                 <Download size={18} />
