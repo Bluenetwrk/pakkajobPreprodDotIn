@@ -62,6 +62,7 @@ function SidebarNav(props) {
     }
   }, [location.pathname]);
   let EmployeeAuth = localStorage.getItem("EmpLog")
+  let CSCAuth = localStorage.getItem("CSCLog")
 
 
   // const [query, setQuery] = useState("");
@@ -285,6 +286,9 @@ function SidebarNav(props) {
           }
 
           <p onClick={() => { navigate("/Blogs"); props.setShowSideNaveProps(false); props.setShowMobileSearchIcon(true) }} className={`${Styles.textinMobileSodeBar} `}>Blogs </p>
+          {CSCAuth && (
+            <p onClick={() => { navigate("/Type2Print"); props.setShowSideNaveProps(false); props.setShowMobileSearchIcon(true) }} className={`${Styles.textinMobileSodeBar} `}>Type2Print</p>
+          )}
           {!EmployeeAuth &&
             <>
               <p onClick={() => { navigate("/AllCareerJobs"); props.setShowSideNaveProps(false); props.setShowMobileSearchIcon(true) }} className={`${Styles.textinMobileSodeBar} `}>Pakka Job Career</p>

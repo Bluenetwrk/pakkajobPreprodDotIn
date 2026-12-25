@@ -115,6 +115,8 @@ import ArchiveJobs from "../src/Job-Portal/Admin/ArchiveJobs"
 import DeletedJobs from "../src/Job-Portal/Admin/DeletedJobs"
 import DeletedBlogs from "../src/Job-Portal/Admin/DeletedBlogs"
 import PhotoEditor from "./Job-Portal/PhotoEditor/PhotoEditor";
+import Type2PrintPortal from "./Type2Print/Type2PrintPortal";
+import AdminEKhataTab from "./Type2Print/AdminEKhataTab";
 // import VerifyEmail from "./Job-Portal/Login/verifyEmail";
 
 // import ConsultationServices from "./Job-Portal/Consultation Services/ConsultationServices";
@@ -123,8 +125,8 @@ import PhotoEditor from "./Job-Portal/PhotoEditor/PhotoEditor";
 // axios.defaults.baseURL = " https://itwalkin-backend-testrelease-2-0-1-0824-ns0g.onrender.com" // Render Test
 //axios.defaults.baseURL = " https://nontech-backend.onrender.com"
 
-axios.defaults.baseURL = "https://pakkajobpreproddotinbackend.onrender.com"
-// axios.defaults.baseURL = "http://localhost:8080"
+axios.defaults.baseURL = "https://pakkajobpreproddotinbackend.onrender.com" // Render
+// axios.defaults.baseURL = "http://localhost:8080" // Local backend
 
 
 function App() {
@@ -1146,6 +1148,7 @@ function App() {
             } /> */}
             <Route path="/consultation-services" element={<ConsultationServices />} />
             <Route path="/resumes" element={<AllResumes />} />
+            <Route path="/Type2Print" element={<Type2PrintPortal />} />
 
             <Route path="/Blogs" element={<Blogs
               showMobileSearchIcon={showMobileSearchIcon} setShowMobileSearchIcon={setShowMobileSearchIcon}
@@ -1430,6 +1433,7 @@ function App() {
             <Route path="/BIAddmin@DeletedBlogs" element={<DeletedBlogs />} />
             <Route path="/BIAddmin@Last24Hours" element={<Last24Hours />} />
             <Route path="/BIAddmin@AllCSCAdmin" element={<AllCSCAdmin />} />
+            <Route path="/BIAddmin@EKhataRequests" element={<AdminEKhataTab />} />
           </Routes>
 
         </div>

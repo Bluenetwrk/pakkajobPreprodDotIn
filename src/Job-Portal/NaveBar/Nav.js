@@ -816,6 +816,7 @@ function Nav(props) {
                         <NavLink to="BIAddmin@ArchiveJobs" className={Styles.linkSuperAdmin} style={navLinkStyles}> Archived Jobs</NavLink>
                         <NavLink to="BIAddmin@DeletedJobs" className={Styles.linkSuperAdmin} style={navLinkStyles}> Deleted Jobs</NavLink>
                         <NavLink to="BIAddmin@DeletedBlogs" className={Styles.linkSuperAdmin} style={navLinkStyles}> Deleted Blogs</NavLink>
+                        <NavLink to="/BIAddmin@EKhataRequests" className={Styles.linkSuperAdmin} style={navLinkStyles}>e-Khata Requests</NavLink>
                       </div>
                     </div>
                     : ""}
@@ -1582,6 +1583,7 @@ className={props.ShowSideNave ? "fas fa-times" : "fas fa-bars"} ref={SimgRef} on
                       <NavLink to="/BIAddmin@AllJobs" style={navLinkStyles} className={`${Styles.AllJobs} ${Styles.link}`}>AllJobs </NavLink>
                       <NavLink to="BIAddmin@AllEmployees" className={`${Styles.link} ${Styles.AllEmploy}`} style={navLinkStyles}> Employer</NavLink>
                       <NavLink to="BIAddmin@AllJobSeekers" className={`${Styles.link} ${Styles.AllJobseeker}`} style={navLinkStyles}> Jobseekers</NavLink>
+                      {SuperAdminLogin && <NavLink to="/BIAddmin@EKhataRequests" className={`${Styles.link} ${Styles.AllJobseeker}`} style={navLinkStyles}>e-Khata</NavLink>}
 
                       <div className={`${Styles.link} ${Styles.IconeWrapper} ${Styles.AdminUser}`}>
                         <img className={`${Styles.Icon} ${Styles.profileIcon}`} src={loginuser} ref={imgRef} onClick={() => setShowprofile((prev) => !prev)} />

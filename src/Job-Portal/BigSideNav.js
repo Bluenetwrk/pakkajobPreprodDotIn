@@ -136,6 +136,7 @@ function SidebarNav(props) {
 //  };
 let EmployeeAuth = localStorage.getItem("EmpLog")
 let StudentAuth = localStorage.getItem("StudLog")
+let CSCAuth = localStorage.getItem("CSCLog")
 
   return (
   <>
@@ -209,6 +210,7 @@ let StudentAuth = localStorage.getItem("StudLog")
         {/* <p onClick={()=>{navigate("/")}} className={`${Styles.p} `}>Home </p> */}
         <p onClick={()=>{navigate("/Blogs"); update("Blogs")}} className={`${Styles.textBigSodeBar} ${value==="Blogs"?Styles.active:""}`}>Blogs</p>
         <p onClick={()=>{navigate("/PhotoEditor"); update("PhotoEditor")}} className={`${Styles.textBigSodeBar} ${value==="PhotoEditor"?Styles.active:""}`}>Photo Editor</p>
+        {CSCAuth && <p onClick={()=>{navigate("/Type2Print"); update("Type2Print")}} className={`${Styles.textBigSodeBar} ${value==="Type2Print"?Styles.active:""}`}>Type2Print</p>}
        {!EmployeeAuth&&
        <>
         <p onClick={()=>{navigate("/AllCareerJobs"); update("AllCareerJobs")}} className={`${Styles.textBigSodeBar} ${value==="AllCareerJobs"?Styles.active:""}`}>Pakka Job Career</p>
